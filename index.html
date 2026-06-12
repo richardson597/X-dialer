@@ -1,0 +1,2181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Phone</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+input, select, textarea { color: #000 !important; -webkit-text-fill-color: #000 !important; }
+body {
+  background: #f2f2f2;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: #000; height: 100vh;
+  display: flex; flex-direction: column;
+  overflow: hidden; user-select: none; -webkit-user-select: none;
+  max-width: 430px; margin: 0 auto;
+}
+.top-nav {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 18px 20px 10px; background: #f2f2f2; position: relative; z-index: 10;
+}
+.top-left { font-weight: 400; font-size: 28px; }
+.top-right { display: flex; gap: 20px; align-items: center; }
+.icon-btn { cursor: pointer; display: flex; align-items: center; }
+.three-dots { display: flex; flex-direction: column; gap: 4px; cursor: pointer; }
+.dot { width: 4px; height: 4px; background: #000; border-radius: 50%; }
+.options-menu {
+  display: none; position: absolute; top: 55px; right: 16px;
+  background: #fff; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  width: 200px; z-index: 500; padding: 6px 0;
+}
+.menu-item { padding: 14px 20px; font-size: 16px; cursor: pointer; }
+.menu-item:active { background: #f5f5f5; }
+
+.tab-content { display: none; flex: 1; flex-direction: column; overflow: hidden; }
+.tab-content.active { display: flex; }
+
+.spacer { flex: 1; }
+#display-wrap {
+  text-align: center; padding: 0 24px; margin-bottom: 4px;
+  min-height: 70px; display: flex; flex-direction: column;
+  align-items: center; justify-content: flex-end;
+}
+#add-contact-hint {
+  font-size: 14px; color: #2ecc71; margin-bottom: 6px;
+  cursor: pointer; display: none;
+}
+#display { font-size: 44px; font-weight: 300; word-break: break-all; line-height: 1.1; }
+.grid {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  width: 100%; max-width: 380px; margin: 0 auto;
+}
+.k {
+  height: 80px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  cursor: pointer; background: none; border: none;
+  -webkit-tap-highlight-color: transparent; position: relative;
+}
+.k:active::after {
+  content: ''; position: absolute;
+  width: 64px; height: 64px; background: rgba(0,0,0,0.07);
+  border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%,-50%);
+}
+.n { font-size: 40px; font-weight: 300; color: #111; line-height: 1; }
+.l { font-size: 10px; color: #888; text-transform: uppercase; margin-top: 2px; letter-spacing: 1px; min-height: 14px; }
+
+#action-row {
+  display: flex; justify-content: center; align-items: center;
+  margin: 16px auto 14px; width: 100%; max-width: 380px;
+  position: relative; height: 72px;
+}
+.c-btn {
+  width: 72px; height: 72px; background: #2ecc71; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: none; cursor: pointer;
+}
+.c-btn:active { opacity: 0.85; }
+#backspace { position: absolute; right: 48px; font-size: 26px; color: #555; cursor: pointer; display: none; }
+#chat-icon { position: absolute; left: 48px; display: none; cursor: pointer; }
+
+.bottom-nav-bar {
+  display: flex; justify-content: space-around;
+  border-top: 1px solid #e0e0e0; padding: 12px 0 18px; background: #f2f2f2;
+}
+.nav-item {
+  font-size: 15px; color: #888; cursor: pointer; text-align: center;
+  padding: 2px 16px; display: flex; flex-direction: column; align-items: center; gap: 4px;
+}
+.nav-item.active { color: #2ecc71; }
+.nav-dot { width: 5px; height: 5px; background: #2ecc71; border-radius: 50%; display: none; }
+.nav-item.active .nav-dot { display: block; }
+
+/* RECENTS */
+.recents-list { flex: 1; overflow-y: auto; }
+.date-header { padding: 12px 16px 4px; font-size: 13px; color: #888; font-weight: 500; }
+.call-row { display: flex; align-items: center; padding: 10px 16px; cursor: pointer; }
+.call-row:active { background: #f5f5f5; }
+.call-avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 500; color: #fff; flex-shrink: 0; margin-right: 12px; }
+.call-info { flex: 1; }
+.call-number { font-size: 16px; }
+.call-sub { font-size: 13px; color: #888; margin-top: 2px; }
+.call-time { font-size: 13px; color: #888; }
+.call-info-btn { margin-left: 12px; cursor: pointer; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+
+/* CONTACTS */
+.contacts-list { flex: 1; overflow-y: auto; }
+.section-header { padding: 10px 16px 4px; font-size: 13px; color: #888; font-weight: 600; }
+.contact-row { display: flex; align-items: center; padding: 10px 16px; cursor: pointer; }
+.contact-row:active { background: #f5f5f5; }
+.contact-avatar { width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 600; color: #fff; flex-shrink: 0; margin-right: 14px; }
+.contact-name { font-size: 16px; }
+.contact-sub { font-size: 13px; color: #888; margin-top: 2px; }
+.contacts-footer { text-align: center; padding: 12px; font-size: 13px; color: #888; }
+
+/* CALLING SCREEN */
+#screen-calling {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: linear-gradient(160deg, #1565C0 0%, #00897B 100%);
+  flex-direction: column; z-index: 900; align-items: center;
+}
+.calling-status { margin-top: 60px; font-size: 18px; color: rgba(255,255,255,0.8); font-weight: 300; }
+.calling-number { font-size: 34px; color: #fff; font-weight: 300; margin-top: 12px; letter-spacing: 1px; }
+.calling-timer { font-size: 16px; color: rgba(255,255,255,0.7); margin-top: 8px; min-height: 22px; }
+.calling-avatar-ring { width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center; margin: auto; }
+.calling-avatar-inner { width: 86px; height: 86px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; font-size: 36px; }
+.calling-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; padding: 0 28px; margin-bottom: 28px; width: 100%; }
+.ctrl-btn { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; }
+.ctrl-circle { width: 62px; height: 62px; border-radius: 50%; background: rgba(255,255,255,0.18); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.ctrl-circle.on { background: rgba(255,255,255,0.85); }
+.ctrl-label { font-size: 12px; color: rgba(255,255,255,0.8); }
+.end-call-row { display: flex; justify-content: center; margin-bottom: 40px; width: 100%; }
+.end-btn { width: 72px; height: 72px; border-radius: 50%; background: #E53935; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.end-btn:active { opacity: 0.85; }
+
+/* CALL ENDED */
+#screen-ended { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; flex-direction: column; z-index: 900; align-items: center; }
+.ended-status { margin-top: 80px; font-size: 20px; color: #E53935; font-weight: 500; }
+.ended-number { font-size: 34px; color: #000; font-weight: 300; margin-top: 14px; letter-spacing: 1px; }
+.ended-duration { font-size: 15px; color: #888; margin-top: 8px; }
+.ended-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 0 28px; margin-top: 44px; width: 100%; }
+.ended-btn { display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; padding: 18px; background: #f8f8f8; border-radius: 16px; }
+.ended-btn:active { background: #efefef; }
+.ended-icon { width: 54px; height: 54px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+.ended-btn-label { font-size: 13px; color: #333; }
+.ended-back-btn { margin-top: auto; margin-bottom: 44px; background: none; border: 1px solid #ddd; border-radius: 24px; padding: 12px 32px; font-size: 16px; color: #555; cursor: pointer; }
+
+/* SEARCH */
+#search-panel { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #fff; z-index: 800; flex-direction: column; }
+.search-header-row { display: flex; align-items: center; padding: 14px 16px; gap: 12px; border-bottom: 1px solid #f0f0f0; }
+.back-arrow { font-size: 28px; cursor: pointer; color: #333; line-height: 1; font-weight: 300; }
+.search-pill { flex: 1; background: #f1f3f4; border-radius: 24px; height: 48px; display: flex; align-items: center; padding: 0 16px; gap: 8px; }
+#search-input { flex: 1; font-size: 18px; background: none; border: none; outline: none; color: #000; }
+.search-clear { font-size: 18px; cursor: pointer; color: #888; display: none; }
+.search-results { flex: 1; overflow-y: auto; }
+.search-result-header { padding: 12px 16px 6px; font-size: 13px; color: #888; font-weight: 500; }
+.search-result-row { display: flex; align-items: center; padding: 12px 16px; cursor: pointer; gap: 14px; }
+.search-result-row:active { background: #f5f5f5; }
+.search-result-icon { width: 40px; height: 40px; background: #e8f5e9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.search-result-num { font-size: 16px; }
+.search-empty { flex: 1; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 18px; padding: 40px; }
+
+/* USSD DIMMER */
+#screen-dimmer {
+  display: none; position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%; background: rgba(0,0,0,0.4);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  z-index: 1000; justify-content: center; align-items: center;
+}
+.popup-box {
+  background: rgba(255,255,255,0.99); border-radius: 28px; padding: 28px;
+  display: none; width: 88%; max-width: 320px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  flex-direction: column;
+}
+@keyframes popIn { from{opacity:0;transform:scale(0.9)} to{opacity:1;transform:scale(1)} }
+.popup-active { display: flex !important; animation: popIn 0.22s ease-out forwards; }
+
+.ussd-spinner { width: 28px; height: 28px; border: 3px solid #f3f3f3; border-top: 3px solid #2ecc71; border-radius: 50%; animation: spin 0.8s linear infinite; margin-right: 15px; flex-shrink: 0; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+.popup-title { font-size: 16px; line-height: 1.5; color: #000; margin-bottom: 20px; }
+.momo-text { font-size: 15px; line-height: 1.7; color: #000; margin-bottom: 16px; white-space: pre-line; }
+.pin-line {
+  border: none; border-bottom: 2px solid #1a73e8; width: 100%; outline: none;
+  font-size: 24px; padding: 8px 0; margin-bottom: 20px;
+  letter-spacing: 4px; background: transparent; color: #000;
+}
+.popup-actions { display: flex; width: calc(100% + 56px); margin-left: -28px; margin-bottom: -28px; border-top: 1px solid #eee; }
+.p-btn { flex: 1; padding: 18px; border: none; background: none; font-size: 16px; color: #1a73e8; font-weight: 600; cursor: pointer; text-transform: uppercase; }
+.p-btn:active { background: #f8f9fa; }
+.msg-text { font-size: 16px; line-height: 1.6; color: #000; margin-bottom: 24px; }
+.ok-btn { padding: 16px 0; background: none; color: #1a73e8; border: none; border-top: 1px solid #eee; font-weight: bold; font-size: 16px; cursor: pointer; text-transform: uppercase; margin: 0 -28px -28px; width: calc(100% + 56px); text-align: center; }
+
+/* TRANSACTIONS */
+.trans-row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; font-size: 14px; border-bottom: 1px solid #f0f0f0; }
+.trans-row:last-child { border-bottom: none; }
+.trans-date { color: #888; font-size: 12px; min-width: 58px; }
+.trans-type { flex: 1; padding: 0 6px; }
+.trans-debit { color: #000; font-weight: 400; }
+.trans-credit { color: #000; font-weight: 400; }
+.trans-hint { font-size: 13px; color: #888; text-align: center; margin-top: 10px; margin-bottom: 4px; }
+
+/* BALANCE BOTTOM SHEET */
+#balance-sheet { display: none; position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; z-index: 1100; flex-direction: column; align-items: center; }
+.balance-card { background: #fff; border-radius: 24px 24px 0 0; width: 100%; padding: 28px 28px 0; box-shadow: 0 -8px 40px rgba(0,0,0,0.18); animation: slideUp 0.28s ease-out forwards; }
+@keyframes slideUp { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.balance-handle { width: 40px; height: 4px; background: #ddd; border-radius: 2px; margin: 0 auto 20px; }
+.balance-line { font-size: 15px; color: #666; line-height: 1.9; }
+.balance-ok { display: block; width: 100%; padding: 18px 0; border: none; border-top: 1px solid #eee; background: none; color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 0.5px; margin-top: 20px; }
+.balance-ok:active { background: #f5f5f5; }
+
+/* ═══ MO DATA DASHBOARD ═══ */
+#dashboard-screen {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: #f2f2f2; z-index: 800; flex-direction: column;
+  max-width: 430px; left: 50%; transform: translateX(-50%);
+}
+.dash-header {
+  display: flex; align-items: center; padding: 18px 20px;
+  background: #fff; border-bottom: 1px solid #eee; gap: 14px;
+}
+.dash-header-title { font-size: 20px; font-weight: 600; flex: 1; }
+.dash-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.dash-card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.dash-card-title { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+.dash-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f5f5f5; }
+.dash-row:last-child { border-bottom: none; }
+.dash-label { font-size: 15px; color: #444; }
+.dash-value { font-size: 15px; font-weight: 600; color: #000; }
+.dash-pin-row { display: flex; justify-content: space-between; align-items: center; }
+.dash-pin-val { font-size: 22px; letter-spacing: 4px; font-weight: 600; color: #111; }
+.dash-pin-toggle { font-size: 13px; color: #1a73e8; cursor: pointer; padding: 4px 8px; }
+.dash-edit-btn {
+  display: block; margin: 4px 16px 16px; padding: 15px;
+  background: #1a73e8; color: #fff; border: none; border-radius: 12px;
+  font-size: 16px; font-weight: 600; cursor: pointer; text-align: center;
+}
+.dash-edit-btn:active { opacity: 0.85; }
+
+/* Trans table in dashboard */
+.trans-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.trans-table th { padding: 6px 4px; text-align: left; color: #888; font-weight: 600; border-bottom: 2px solid #eee; font-size: 11px; }
+.trans-table td { padding: 7px 4px; border-bottom: 1px solid #f5f5f5; vertical-align: middle; }
+.trans-table tr:last-child td { border-bottom: none; }
+.type-sent { color: #E53935; font-weight: 600; }
+.type-recv { color: #2ecc71; font-weight: 600; }
+.type-with { color: #FF9800; font-weight: 600; }
+.type-air { color: #1a73e8; font-weight: 600; }
+
+/* ═══ EDIT DATA SCREEN ═══ */
+#edit-screen {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: #f2f2f2; z-index: 900; flex-direction: column;
+  max-width: 430px; left: 50%; transform: translateX(-50%);
+}
+.edit-header { display: flex; align-items: center; padding: 18px 20px; background: #fff; border-bottom: 1px solid #eee; gap: 14px; }
+.edit-header-title { font-size: 20px; font-weight: 600; flex: 1; }
+.edit-save-btn { color: #2ecc71; font-size: 16px; font-weight: 700; cursor: pointer; padding: 6px 10px; background: #e8f5e9; border-radius: 8px; }
+.edit-save-btn:active { background: #c8e6c9; }
+.edit-body { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.edit-card { background: #fff; border-radius: 16px; padding: 18px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+.edit-card-title { font-size: 13px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 14px; }
+.edit-field { display: flex; flex-direction: column; margin-bottom: 14px; }
+.edit-field:last-child { margin-bottom: 0; }
+.edit-field label { font-size: 12px; color: #888; margin-bottom: 4px; font-weight: 500; }
+.edit-field input, .edit-field select {
+  border: none; border-bottom: 1.5px solid #ddd; padding: 8px 0;
+  font-size: 16px; outline: none; background: transparent; color: #000;
+  font-family: inherit;
+}
+.edit-field input:focus, .edit-field select:focus { border-bottom-color: #1a73e8; }
+
+/* Transaction editor */
+.txn-editor-row {
+  background: #fafafa; border-radius: 12px; padding: 12px 12px 8px;
+  margin-bottom: 10px; position: relative; border: 1px solid #f0f0f0;
+}
+.txn-editor-row:last-child { margin-bottom: 0; }
+.txn-row-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; margin-bottom: 4px; }
+.txn-row-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px 10px; margin-bottom: 0; }
+.txn-field { position: relative; }
+.txn-field label { font-size: 11px; color: #888; display: block; margin-bottom: 2px; font-weight: 500; }
+.txn-field input, .txn-field select {
+  width: 100%; border: none; border-bottom: 1px solid #ddd; padding: 5px 0;
+  font-size: 13px; outline: none; background: transparent; font-family: inherit; color: #000;
+}
+.txn-field input:focus, .txn-field select:focus { border-bottom-color: #1a73e8; }
+.txn-delete-btn {
+  position: absolute; top: 8px; right: 8px; background: #fce4e4; border: none;
+  color: #E53935; font-size: 16px; cursor: pointer; line-height: 1;
+  width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.txn-delete-btn:active { background: #ffcdd2; }
+.add-txn-btn {
+  display: block; width: 100%; padding: 13px; background: #e8f5e9; color: #2ecc71;
+  border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+  text-align: center; margin-top: 4px;
+}
+.add-txn-btn:active { background: #d0f0d8; }
+.txn-count-badge {
+  display: inline-block; background: #f0f0f0; color: #666;
+  border-radius: 12px; padding: 2px 8px; font-size: 11px; margin-left: 6px; font-weight: 600;
+}
+
+/* ═══ TIMEOUT POPUP ═══ */
+#timeout-popup {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.5); z-index: 2000;
+  justify-content: center; align-items: center;
+}
+.timeout-box {
+  background: #fff; border-radius: 16px; padding: 28px 24px;
+  width: 80%; max-width: 300px; text-align: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  animation: popIn 0.2s ease-out forwards;
+}
+.timeout-text { font-size: 16px; color: #000; line-height: 1.55; margin-bottom: 24px; }
+.timeout-ok {
+  display: block; width: calc(100% + 48px); margin: 0 -24px -28px;
+  padding: 16px; border: none; border-top: 1px solid #eee; background: none;
+  color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer;
+  text-transform: uppercase; border-radius: 0 0 16px 16px;
+}
+.timeout-ok:active { background: #f5f5f5; }
+
+/* ═══ WRONG PIN POPUP ═══ */
+#wrongpin-popup {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.45); z-index: 2100;
+  justify-content: center; align-items: center;
+}
+.wrongpin-box {
+  background: #fff; border-radius: 16px; padding: 28px 24px;
+  width: 80%; max-width: 300px; text-align: center;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+  animation: popIn 0.2s ease-out forwards;
+}
+.wrongpin-title { font-size: 18px; color: #E53935; font-weight: 700; margin-bottom: 8px; }
+.wrongpin-text { font-size: 14px; color: #555; line-height: 1.5; margin-bottom: 24px; }
+.wrongpin-ok {
+  display: block; width: calc(100% + 48px); margin: 0 -24px -28px;
+  padding: 16px; border: none; border-top: 1px solid #eee; background: none;
+  color: #1a73e8; font-size: 16px; font-weight: 700; cursor: pointer;
+  text-transform: uppercase; border-radius: 0 0 16px 16px;
+}
+
+/* SAVE TOAST */
+#save-toast {
+  display: none; position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%);
+  background: #323232; color: #fff; padding: 12px 22px; border-radius: 24px;
+  font-size: 14px; z-index: 3000; white-space: nowrap;
+  animation: fadeToast 0.2s ease-out;
+}
+@keyframes fadeToast { from{opacity:0;transform:translateX(-50%) translateY(10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* SETTINGS */
+#settings-panel {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: #f2f2f2; z-index: 800; flex-direction: column;
+  max-width: 430px; left: 50%; transform: translateX(-50%);
+}
+
+/* ADD CONTACT */
+#add-contact-panel {
+  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+  background: #fff; z-index: 800; flex-direction: column;
+  max-width: 430px; left: 50%; transform: translateX(-50%);
+}
+
+/* SMS TOAST */
+#sms-toast {
+  display: none; position: fixed; bottom: 100px; left: 50%;
+  transform: translateX(-50%); background: #333; color: #fff;
+  padding: 12px 22px; border-radius: 24px; font-size: 14px;
+  z-index: 2000; white-space: nowrap;
+}
+
+/* IN-CALL KEYPAD */
+#incall-keypad {
+  display: none; position: fixed; bottom: 0; left: 0; width: 100%;
+  max-width: 430px; background: #fff; border-radius: 24px 24px 0 0;
+  padding: 20px; z-index: 950; box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
+}
+</style>
+</head>
+<body>
+
+<div id="app-main" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+
+  <!-- TOP NAV -->
+  <div class="top-nav" id="top-nav">
+    <div class="top-left">Phone</div>
+    <div class="top-right">
+      <div class="icon-btn" id="add-contact-btn" style="display:none;" onclick="openAddContact()">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#2ecc71" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="8.5" cy="7" r="4"/>
+          <line x1="20" y1="8" x2="20" y2="14"/>
+          <line x1="23" y1="11" x2="17" y2="11"/>
+        </svg>
+      </div>
+      <div class="icon-btn" onclick="openSearch(event)">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7.5"/><line x1="17" y1="17" x2="23" y2="23"/>
+        </svg>
+      </div>
+      <div class="three-dots" onclick="toggleMenu(event)">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+    <div id="options-menu" class="options-menu">
+      <div class="menu-item" onclick="menuAction('show')">Show me</div>
+      <div class="menu-item" onclick="menuAction('speed')">Speed dial numbers</div>
+      <div class="menu-item" onclick="menuAction('keypad')">Open to keypad</div>
+      <div class="menu-item" onclick="menuAction('settings')">Settings</div>
+    </div>
+  </div>
+
+  <!-- KEYPAD TAB -->
+  <div id="tab-keypad" class="tab-content active">
+    <div class="spacer"></div>
+    <div id="display-wrap">
+      <div id="add-contact-hint" onclick="openAddContact()">+ Add to contacts</div>
+      <div id="display"></div>
+    </div>
+    <div class="grid">
+      <div class="k" onclick="p('1')"><span class="n">1</span><span class="l"> </span></div>
+      <div class="k" onclick="p('2')"><span class="n">2</span><span class="l">ABC</span></div>
+      <div class="k" onclick="p('3')"><span class="n">3</span><span class="l">DEF</span></div>
+      <div class="k" onclick="p('4')"><span class="n">4</span><span class="l">GHI</span></div>
+      <div class="k" onclick="p('5')"><span class="n">5</span><span class="l">JKL</span></div>
+      <div class="k" onclick="p('6')"><span class="n">6</span><span class="l">MNO</span></div>
+      <div class="k" onclick="p('7')"><span class="n">7</span><span class="l">PQRS</span></div>
+      <div class="k" onclick="p('8')"><span class="n">8</span><span class="l">TUV</span></div>
+      <div class="k" onclick="p('9')"><span class="n">9</span><span class="l">WXYZ</span></div>
+      <div class="k" onclick="p('*')"><span class="n">*</span><span class="l"> </span></div>
+      <div class="k" onclick="p('0')"><span class="n">0</span><span class="l">+</span></div>
+      <div class="k" onclick="p('#')"><span class="n">#</span><span class="l"> </span></div>
+    </div>
+    <div id="action-row">
+      <div id="chat-icon" onclick="openSMS()">
+        <svg width="44" height="44" viewBox="0 0 44 44">
+          <circle cx="22" cy="22" r="22" fill="#E3F2FD"/>
+          <path d="M13 16a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H18l-5 3.5V27a2 2 0 0 1 0-2V16z" fill="#1E88E5"/>
+        </svg>
+      </div>
+      <button class="c-btn" onclick="handleAction()">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="white">
+          <path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z"/>
+        </svg>
+      </button>
+      <div id="backspace" onclick="del()">⌫</div>
+    </div>
+  </div>
+
+  <!-- RECENTS TAB -->
+  <div id="tab-recents" class="tab-content">
+    <div class="recents-list">
+      <div class="date-header">Today</div>
+      <div class="call-row" onclick="dialFrom('654156012')">
+        <div class="call-avatar" style="background:#9C27B0;">A</div>
+        <div class="call-info"><div class="call-number">6 54 15 60 12</div><div class="call-sub">📞 Unsaved &nbsp;·&nbsp; (3)</div></div>
+        <div class="call-time">9:03</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+      <div class="call-row" onclick="dialFrom('654864108')">
+        <div class="call-avatar" style="background:#E91E63;">D</div>
+        <div class="call-info"><div class="call-number">6 54 86 41 08</div><div class="call-sub">📞 Unsaved</div></div>
+        <div class="call-time">8:47</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+      <div class="call-row" onclick="dialFrom('+237699123456')">
+        <div class="call-avatar" style="background:#FF5722;">N</div>
+        <div class="call-info"><div class="call-number" style="color:#E53935;">+237 699 12 34 56</div><div class="call-sub">📵 Missed &nbsp;·&nbsp; (2)</div></div>
+        <div class="call-time">7:12</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+      <div class="date-header">6 June 2026</div>
+      <div class="call-row" onclick="dialFrom('677345678')">
+        <div class="call-avatar" style="background:#4CAF50;">B</div>
+        <div class="call-info"><div class="call-number">677 34 56 78</div><div class="call-sub">📞 Broker Com</div></div>
+        <div class="call-time">18:30</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+      <div class="call-row" onclick="dialFrom('+237674210987')">
+        <div class="call-avatar" style="background:#2196F3;">J</div>
+        <div class="call-info"><div class="call-number">+237 674 21 09 87</div><div class="call-sub">📞 Unsaved &nbsp;·&nbsp; (2)</div></div>
+        <div class="call-time">14:05</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+      <div class="call-row" onclick="dialFrom('651002345')">
+        <div class="call-avatar" style="background:#FF9800;">M</div>
+        <div class="call-info"><div class="call-number" style="color:#E53935;">651 00 23 45</div><div class="call-sub">📵 Missed</div></div>
+        <div class="call-time">09:48</div>
+        <div class="call-info-btn" onclick="event.stopPropagation()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#888" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTACTS TAB -->
+  <div id="tab-contacts" class="tab-content">
+    <div class="contacts-list">
+      <div class="section-header">Me</div>
+      <div class="contact-row" onclick="dialFrom('677345678')">
+        <div class="contact-avatar" style="background:#E53935;">B</div>
+        <div><div class="contact-name">Broker Com</div><div class="contact-sub">677 34 56 78</div></div>
+      </div>
+      <div class="section-header">A</div>
+      <div class="contact-row" onclick="dialFrom('+237699123456')">
+        <div class="contact-avatar" style="background:#FF7043;">A</div>
+        <div><div class="contact-name">Aunty Nora</div><div class="contact-sub">+237 699 12 34 56</div></div>
+      </div>
+      <div class="section-header">D</div>
+      <div class="contact-row" onclick="dialFrom('651002345')">
+        <div class="contact-avatar" style="background:#7B1FA2;">D</div>
+        <div><div class="contact-name">De lord</div><div class="contact-sub">651 00 23 45</div></div>
+      </div>
+      <div class="contacts-footer">2 contacts with phone numbers</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav-bar">
+    <div class="nav-item" id="nav-recents" onclick="showTab('recents')">Recents <div class="nav-dot"></div></div>
+    <div class="nav-item active" id="nav-keypad" onclick="showTab('keypad')">Keypad <div class="nav-dot"></div></div>
+    <div class="nav-item" id="nav-contacts" onclick="showTab('contacts')">Contacts <div class="nav-dot"></div></div>
+  </div>
+</div>
+
+<!-- ═══ CALLING SCREEN ═══ -->
+<div id="screen-calling">
+  <div class="calling-status" id="call-status">Calling...</div>
+  <div class="calling-number" id="call-number"></div>
+  <div class="calling-timer" id="call-timer"></div>
+  <div class="calling-avatar-ring"><div class="calling-avatar-inner">📞</div></div>
+  <div class="calling-controls">
+    <div class="ctrl-btn" onclick="toggleCtrl(this)"><div class="ctrl-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 0-6 0V5a3 3 0 0 1 3-3zm7 9c0 3.53-2.61 6.44-6 6.93V21h-2v-3.07C7.61 17.44 5 14.53 5 11H7a5 5 0 0 0 10 0h2z"/></svg></div><div class="ctrl-label">Record</div></div>
+    <div class="ctrl-btn" onclick="toggleCtrl(this)"><div class="ctrl-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg></div><div class="ctrl-label">Hold call</div></div>
+    <div class="ctrl-btn" onclick="toggleCtrl(this)"><div class="ctrl-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg></div><div class="ctrl-label">Bluetooth</div></div>
+    <div class="ctrl-btn" id="ctrl-speaker" onclick="toggleCtrl(this)"><div class="ctrl-circle on"><svg width="26" height="26" viewBox="0 0 24 24" fill="#333"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg></div><div class="ctrl-label">Speaker</div></div>
+    <div class="ctrl-btn" onclick="toggleCtrl(this)"><div class="ctrl-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02.17c0-.06.02-.11.02-.17V5c0-1.66-1.34-3-3-3S9 3.34 9 5v.18l5.98 5.99zM4.27 3L3 4.27l6.01 6.01V11c0 1.66 1.33 3 2.99 3 .22 0 .44-.03.65-.08l1.66 1.66c-.71.33-1.5.52-2.31.52-2.76 0-5.3-2.1-5.3-5.1H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c.91-.13 1.77-.45 2.54-.9L19.73 21 21 19.73 4.27 3z"/></svg></div><div class="ctrl-label">Mute</div></div>
+    <div class="ctrl-btn" onclick="toggleInCallKeypad()"><div class="ctrl-circle" id="ctrl-keypad-circle"><svg width="26" height="26" viewBox="0 0 24 24" fill="rgba(255,255,255,0.85)"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 3c1.93 0 3.5 1.57 3.5 3.5S13.93 14 12 14s-3.5-1.57-3.5-3.5S10.07 7 12 7zm7 13H5v-.23c0-.62.28-1.2.76-1.58C7.47 17.18 9.64 17 12 17s4.53.18 6.24 1.19c.48.38.76.97.76 1.58V20z"/></svg></div><div class="ctrl-label">Keypad</div></div>
+  </div>
+  <div class="end-call-row">
+    <button class="end-btn" onclick="endCall()">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="white"><path d="M20 15.5c-1.2 0-2.4-.2-3.6-.6-.3-.1-.7 0-1 .2l-2.2 2.2c-2.8-1.4-5.1-3.8-6.6-6.6l2.2-2.2c.3-.3.4-.7.2-1-.3-1.1-.5-2.3-.5-3.5 0-.6-.4-1-1-1H4c-.6 0-1 .4-1 1 0 9.4 7.6 17 17 17 .6 0 1-.4 1-1v-3.5c0-.6-.4-1-1-1z" transform="rotate(135 12 12)"/></svg>
+    </button>
+  </div>
+</div>
+
+<!-- ═══ CALL ENDED SCREEN ═══ -->
+<div id="screen-ended">
+  <div class="ended-status">📞 Call ended</div>
+  <div class="ended-number" id="ended-number"></div>
+  <div class="ended-duration" id="ended-duration"></div>
+  <div class="ended-actions">
+    <div class="ended-btn" onclick="blockNumber()"><div class="ended-icon" style="background:#FBE9E7;">🚫</div><div class="ended-btn-label">Block</div></div>
+    <div class="ended-btn" onclick="addEndedContact()"><div class="ended-icon" style="background:#E8F5E9;">👤+</div><div class="ended-btn-label">Add to Contacts</div></div>
+    <div class="ended-btn" onclick="callAgain()"><div class="ended-icon" style="background:#E8F5E9; font-size:24px;">📗</div><div class="ended-btn-label">Call</div></div>
+    <div class="ended-btn" onclick="messageEnded()"><div class="ended-icon" style="background:#E3F2FD; font-size:24px;">💬</div><div class="ended-btn-label">Message</div></div>
+  </div>
+  <button class="ended-back-btn" onclick="dismissEnded()">Back to Phone</button>
+</div>
+
+<!-- ═══ SEARCH PANEL ═══ -->
+<div id="search-panel">
+  <div class="search-header-row">
+    <div class="back-arrow" onclick="closeSearch()">&#8249;</div>
+    <div class="search-pill">
+      <input id="search-input" type="tel" placeholder="Search" inputmode="tel" oninput="doSearch(this.value)" autocomplete="off">
+      <div class="search-clear" id="search-clear" onclick="clearSearch()">✕</div>
+    </div>
+  </div>
+  <div class="search-results" id="search-results"><div class="search-empty">No recent searches</div></div>
+</div>
+
+<!-- ═══ USSD DIMMER ═══ -->
+<div id="screen-dimmer" onclick="resetUssdTimer()">
+
+  <div id="ussd-loading" class="popup-box" style="flex-direction:row;align-items:center;">
+    <div class="ussd-spinner"></div>
+    <div id="ussd-text" style="font-size:16px;">USSD code running...</div>
+  </div>
+
+  <!-- MAIN MOMO MENU -->
+  <div id="momo-main-menu" class="popup-box">
+    <div class="momo-text">Welcome to MoMo
+1) Send Money
+2) Pay Bills/Services
+3) Buy Airtime/Bundles
+4) MoMoPay
+5) Bank Operations
+6) Savings And Loans
+7) My Account
+8) Help
+9) Promo</div>
+    <input type="text" id="momo-menu-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleMomoMain()">Send</button>
+    </div>
+  </div>
+
+  <!-- 1) SEND MONEY -->
+  <div id="menu-send-money" class="popup-box">
+    <div class="momo-text">Send Money
+1) MoMo User
+2) Non MoMo User
+0) Back</div>
+    <input type="text" id="send-money-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleSendMoney()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-enter-recipient" class="popup-box">
+    <div class="momo-text">Enter recipient number:</div>
+    <input type="tel" id="recipient-field" class="pin-line" maxlength="15" inputmode="numeric" placeholder="e.g. 677123456" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleRecipient()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-enter-amount" class="popup-box">
+    <div class="momo-text" id="enter-amount-text">Enter amount (XAF):</div>
+    <input type="number" id="amount-field" class="pin-line" inputmode="numeric" placeholder="0" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleAmount()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-send-pin" class="popup-box">
+    <div class="momo-text" id="send-pin-text">Enter PIN to confirm transfer:</div>
+    <input type="password" id="send-pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processSendPin()">Send</button>
+    </div>
+  </div>
+
+  <!-- 2) PAY BILLS -->
+  <div id="menu-pay-bills" class="popup-box">
+    <div class="momo-text">Pay Bills or Services
+1) Eneo
+2) CamWater
+3) School/Exam Fees
+4) TV
+5) MTN Bills
+6) Insurance
+7) Public Services
+8) Payment with coupon
+0) Back
+00) Next</div>
+    <input type="text" id="pay-bills-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handlePayBills()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-bill-ref" class="popup-box">
+    <div class="momo-text" id="bill-ref-title">Enter contract/reference number:</div>
+    <input type="text" id="bill-ref-field" class="pin-line" maxlength="20" inputmode="numeric" placeholder="Reference No." oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleBillRef()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-bill-confirm" class="popup-box">
+    <div class="momo-text" id="bill-confirm-text"></div>
+    <input type="password" id="bill-pin-field" class="pin-line" maxlength="5" inputmode="numeric" placeholder="PIN" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processBillPin()">Send</button>
+    </div>
+  </div>
+
+  <!-- 3) AIRTIME/BUNDLES -->
+  <div id="menu-airtime" class="popup-box">
+    <div class="momo-text">Buy Airtime/Bundles
+1) Withdraw Bundle
+2) Airtime
+3) Internet
+4) International call
+5) MTN Plus
+6) MTN Wanda
+7) MTN Wanda NET
+8) MTN Home
+0) Back
+00) Next</div>
+    <input type="text" id="airtime-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleAirtime()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-airtime-amount" class="popup-box">
+    <div class="momo-text" id="airtime-amount-text">Enter airtime amount (XAF):</div>
+    <input type="number" id="airtime-amount-field" class="pin-line" inputmode="numeric" placeholder="500" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleAirtimeAmount()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-internet-plans" class="popup-box">
+    <div class="momo-text">Internet Bundles
+1) Daily – 100MB / 100F
+2) Daily – 500MB / 300F
+3) Weekly – 1GB / 700F
+4) Weekly – 3GB / 1,500F
+5) Monthly – 5GB / 3,000F
+6) Monthly – 10GB / 5,000F
+0) Back</div>
+    <input type="text" id="internet-plan-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleInternetPlan()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-airtime-pin" class="popup-box">
+    <div class="momo-text" id="airtime-pin-text">Enter PIN to confirm:</div>
+    <input type="password" id="airtime-pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processAirtimePin()">Send</button>
+    </div>
+  </div>
+
+  <!-- 4) MOMOPAY -->
+  <div id="menu-momopay" class="popup-box">
+    <div class="momo-text">MoMoPay
+1) Pay MTN MoMo Merchant
+2) Pay Merchant-GIMACPAY
+0) Back</div>
+    <input type="text" id="momopay-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleMomoPay()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-merchant-id" class="popup-box">
+    <div class="momo-text" id="merchant-id-title">Enter Merchant ID:</div>
+    <input type="text" id="merchant-id-field" class="pin-line" maxlength="12" inputmode="numeric" placeholder="Merchant ID" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleMerchantId()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-merchant-amount" class="popup-box">
+    <div class="momo-text" id="merchant-amount-title">Enter amount to pay (XAF):</div>
+    <input type="number" id="merchant-amount-field" class="pin-line" inputmode="numeric" placeholder="0" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleMerchantAmount()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-merchant-pin" class="popup-box">
+    <div class="momo-text" id="merchant-pin-text">Enter PIN to confirm payment:</div>
+    <input type="password" id="merchant-pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processMerchantPin()">Send</button>
+    </div>
+  </div>
+
+  <!-- 5) BANK OPERATIONS -->
+  <div id="menu-bank-ops" class="popup-box">
+    <div class="momo-text">Bank Operations
+1) Bank to Wallet
+2) Wallet to Bank
+0) Back</div>
+    <input type="text" id="bank-ops-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleBankOps()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-bank-account" class="popup-box">
+    <div class="momo-text" id="bank-account-title">Enter bank account number:</div>
+    <input type="text" id="bank-account-field" class="pin-line" maxlength="20" inputmode="numeric" placeholder="Account No." oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleBankAccount()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-bank-amount" class="popup-box">
+    <div class="momo-text" id="bank-amount-title">Enter amount (XAF):</div>
+    <input type="number" id="bank-amount-field" class="pin-line" inputmode="numeric" placeholder="0" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleBankAmount()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-bank-pin" class="popup-box">
+    <div class="momo-text" id="bank-pin-text">Enter PIN to confirm:</div>
+    <input type="password" id="bank-pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processBankPin()">Send</button>
+    </div>
+  </div>
+
+  <!-- 6) SAVINGS AND LOANS -->
+  <div id="menu-savings" class="popup-box">
+    <div class="momo-text">Savings And Loans
+1) MoMo Helep (Advance)
+2) MoMoKash
+3) XtraCash
+0) Back</div>
+    <input type="text" id="savings-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleSavings()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-helep" class="popup-box">
+    <div class="momo-text">Mo Helep
+Register for FREE and make your payments/transfers even without money.
+Terms available at momo.mtn.com/helep
+
+1) Accept (FREE)
+2) Decline</div>
+    <input type="text" id="helep-field" class="pin-line" maxlength="1" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleHelep()">Send</button>
+    </div>
+  </div>
+
+  <!-- 7) MY ACCOUNT -->
+  <div id="momo-account-menu" class="popup-box">
+    <div class="momo-text">My Account
+1) Balance/Last transactions
+2) Change PIN Code
+3) PIN code Forgotten?
+4) Manage Favourite
+5) Reverse Transaction
+6) Change language
+7) Self
+00) Next</div>
+    <input type="text" id="momo-account-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleAccountSel()">Send</button>
+    </div>
+  </div>
+
+  <div id="momo-balance-menu" class="popup-box">
+    <div class="momo-text">Balance/Last transactions
+1) Check Account Balance
+2) Last Transactions
+3) Check Continent Bundles
+0) Back</div>
+    <input type="text" id="momo-balance-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleBalanceSel()">Send</button>
+    </div>
+  </div>
+
+  <div id="momo-trans-pin" class="popup-box">
+    <div class="momo-text">To see your last 5 transactions, enter your PIN code:</div>
+    <input type="password" id="momo-trans-pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processTransPIN()">Send</button>
+    </div>
+  </div>
+
+  <div id="momo-trans-result" class="popup-box">
+    <div style="font-weight:600;font-size:16px;margin-bottom:12px;">Dernières transactions:</div>
+    <div id="trans-p1"></div>
+    <div id="trans-p2" style="display:none;"></div>
+    <div class="trans-hint" id="trans-hint">Type 00 = Next page &nbsp;|&nbsp; 0 = Back</div>
+    <input type="text" id="trans-nav-field" class="pin-line" maxlength="3" inputmode="numeric" placeholder="00 / 0" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleTransNav()">Send</button>
+    </div>
+  </div>
+
+  <!-- Change PIN -->
+  <div id="menu-change-pin-old" class="popup-box">
+    <div class="momo-text">Change PIN Code
+Enter your current PIN:</div>
+    <input type="password" id="change-pin-old-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleChangePinOld()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-change-pin-new" class="popup-box">
+    <div class="momo-text">Enter new PIN (5 digits):</div>
+    <input type="password" id="change-pin-new-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleChangePinNew()">Send</button>
+    </div>
+  </div>
+
+  <div id="menu-change-pin-confirm" class="popup-box">
+    <div class="momo-text">Confirm new PIN:</div>
+    <input type="password" id="change-pin-confirm-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processChangePinConfirm()">Send</button>
+    </div>
+  </div>
+
+  <!-- 8) HELP -->
+  <div id="menu-help" class="popup-box">
+    <div class="momo-text">Help
+1) What is MTN MoMo?
+2) How to send money
+3) I sent money to wrong number
+4) How to reset my PIN
+5) What are the MTN MoMo fees?
+6) View my last transaction
+00) Next
+0) Back</div>
+    <input type="text" id="help-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handleHelp()">Send</button>
+    </div>
+  </div>
+
+  <!-- 9) PROMO -->
+  <div id="menu-promo" class="popup-box">
+    <div class="momo-text">1) Airtime/Bundles
+2) MoMo Promo
+0) Back</div>
+    <input type="text" id="promo-field" class="pin-line" maxlength="2" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="handlePromo()">Send</button>
+    </div>
+  </div>
+
+  <!-- WITHDRAWAL PIN -->
+  <div id="pin-box" class="popup-box">
+    <div id="withdrawal-text" class="popup-title"></div>
+    <input type="password" id="pin-field" class="pin-line" maxlength="5" inputmode="numeric" oninput="resetUssdTimer()">
+    <div class="popup-actions">
+      <button class="p-btn" onclick="closeAll()">Cancel</button>
+      <button class="p-btn" style="border-left:1px solid #eee;" onclick="processPin()">Send</button>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION/RESULT -->
+  <div id="confirmation-msg" class="popup-box">
+    <div id="confirmation-text" class="msg-text"></div>
+    <button class="ok-btn" onclick="closeAll()">OK</button>
+  </div>
+
+</div><!-- end dimmer -->
+
+<!-- ═══ BALANCE BOTTOM SHEET ═══ -->
+<div id="balance-sheet">
+  <div class="balance-card">
+    <div class="balance-handle"></div>
+    <div class="balance-line" id="bs-current">Current Balance: FCFA 47,850</div>
+    <div class="balance-line" id="bs-available">Available Balance FCFA 47,850</div>
+    <div class="balance-line" id="bs-airtime">Airtime Balance FCFA 1,200</div>
+    <div class="balance-line" id="bs-gift">MTN MoMo Gift Balance 0</div>
+    <button class="balance-ok" onclick="closeBalance()">OK</button>
+  </div>
+</div>
+
+<!-- ═══ MO DATA DASHBOARD ═══ -->
+<div id="dashboard-screen">
+  <div class="dash-header">
+    <div class="back-arrow" onclick="closeDashboard()">&#8249;</div>
+    <div class="dash-header-title">Mo Data Dashboard</div>
+  </div>
+  <div class="dash-body">
+    <div class="dash-card">
+      <div class="dash-card-title">💰 Balances</div>
+      <div class="dash-row"><span class="dash-label">Current Balance</span><span class="dash-value" id="d-current">FCFA 47,850</span></div>
+      <div class="dash-row"><span class="dash-label">Available Balance</span><span class="dash-value" id="d-available">FCFA 47,850</span></div>
+      <div class="dash-row"><span class="dash-label">Airtime Balance</span><span class="dash-value" id="d-airtime">FCFA 1,200</span></div>
+      <div class="dash-row"><span class="dash-label">MoMo Gift Balance</span><span class="dash-value" id="d-gift">0</span></div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">🔐 Security</div>
+      <div class="dash-pin-row">
+        <span class="dash-label">Default PIN</span>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="dash-pin-val" id="d-pin">•••••</span>
+          <span class="dash-pin-toggle" id="pin-toggle-btn" onclick="togglePinVisibility()">Show</span>
+        </div>
+      </div>
+    </div>
+    <div class="dash-card">
+      <div class="dash-card-title">📋 Transaction History <span class="txn-count-badge" id="dash-txn-count">0</span></div>
+      <div style="overflow-x:auto;">
+        <table class="trans-table" id="dash-trans-table">
+          <thead><tr><th>Date</th><th>Time</th><th>Type</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody id="dash-trans-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <button class="dash-edit-btn" onclick="openEditScreen()">✏️ Edit Data</button>
+  </div>
+</div>
+
+<!-- ═══ EDIT DATA SCREEN ═══ -->
+<div id="edit-screen">
+  <div class="edit-header">
+    <div class="back-arrow" onclick="closeEditScreen()">&#8249;</div>
+    <div class="edit-header-title">Edit Data</div>
+    <div class="edit-save-btn" onclick="saveEditData()">Save</div>
+  </div>
+  <div class="edit-body">
+    <div class="edit-card">
+      <div class="edit-card-title">💰 Balances (FCFA)</div>
+      <div class="edit-field"><label>Current Balance</label><input type="number" id="e-current" placeholder="4781090"></div>
+      <div class="edit-field"><label>Available Balance</label><input type="number" id="e-available" placeholder="109"></div>
+      <div class="edit-field"><label>Airtime Balance</label><input type="number" id="e-airtime" placeholder="1200"></div>
+      <div class="edit-field"><label>MoMo Gift Balance</label><input type="number" id="e-gift" placeholder="0"></div>
+    </div>
+    <div class="edit-card">
+      <div class="edit-card-title">🔐 Security</div>
+      <div class="edit-field"><label>Default PIN (4–5 digits)</label><input type="text" id="e-pin" maxlength="5" inputmode="numeric" placeholder="12345"></div>
+    </div>
+    <div class="edit-card">
+      <div class="edit-card-title">📋 Transactions</div>
+      <div id="txn-editor-list"></div>
+      <button class="add-txn-btn" onclick="addTxnRow()">+ Add Transaction</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TIMEOUT POPUP ═══ -->
+<div id="timeout-popup">
+  <div class="timeout-box">
+    <div class="timeout-text">Connection problem<br>or invalid MMI code</div>
+    <button class="timeout-ok" onclick="dismissTimeout()">OK</button>
+  </div>
+</div>
+
+<!-- ═══ WRONG PIN POPUP ═══ -->
+<div id="wrongpin-popup">
+  <div class="wrongpin-box">
+    <div class="wrongpin-title">❌ Incorrect PIN</div>
+    <div class="wrongpin-text">The PIN you entered is incorrect.<br>Please try again.</div>
+    <button class="wrongpin-ok" onclick="dismissWrongPin()">OK</button>
+  </div>
+</div>
+
+<!-- SAVE TOAST -->
+<div id="save-toast">✅ Data saved successfully</div>
+
+<!-- SMS TOAST -->
+<div id="sms-toast">Sending SMS to <span id="sms-num"></span>...</div>
+
+<!-- IN-CALL KEYPAD -->
+<div id="incall-keypad">
+  <div style="text-align:center;font-size:24px;letter-spacing:4px;min-height:36px;color:#333;margin-bottom:12px;" id="incall-digits"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;">
+    <div class="k" onclick="incallKey('1')"><span class="n" style="color:#111;">1</span><span class="l"> </span></div>
+    <div class="k" onclick="incallKey('2')"><span class="n" style="color:#111;">2</span><span class="l">ABC</span></div>
+    <div class="k" onclick="incallKey('3')"><span class="n" style="color:#111;">3</span><span class="l">DEF</span></div>
+    <div class="k" onclick="incallKey('4')"><span class="n" style="color:#111;">4</span><span class="l">GHI</span></div>
+    <div class="k" onclick="incallKey('5')"><span class="n" style="color:#111;">5</span><span class="l">JKL</span></div>
+    <div class="k" onclick="incallKey('6')"><span class="n" style="color:#111;">6</span><span class="l">MNO</span></div>
+    <div class="k" onclick="incallKey('7')"><span class="n" style="color:#111;">7</span><span class="l">PQRS</span></div>
+    <div class="k" onclick="incallKey('8')"><span class="n" style="color:#111;">8</span><span class="l">TUV</span></div>
+    <div class="k" onclick="incallKey('9')"><span class="n" style="color:#111;">9</span><span class="l">WXYZ</span></div>
+    <div class="k" onclick="incallKey('*')"><span class="n" style="color:#111;">*</span><span class="l"> </span></div>
+    <div class="k" onclick="incallKey('0')"><span class="n" style="color:#111;">0</span><span class="l">+</span></div>
+    <div class="k" onclick="incallKey('#')"><span class="n" style="color:#111;">#</span><span class="l"> </span></div>
+  </div>
+  <div style="text-align:center;margin-top:8px;">
+    <button onclick="toggleInCallKeypad()" style="background:none;border:none;color:#1a73e8;font-size:15px;cursor:pointer;font-weight:600;">Hide Keypad ▾</button>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div id="settings-panel">
+  <div style="display:flex;align-items:center;padding:18px 20px;background:#fff;border-bottom:1px solid #eee;gap:14px;">
+    <div onclick="closeSettings()" style="font-size:28px;cursor:pointer;color:#333;">&#8249;</div>
+    <div style="font-size:20px;font-weight:500;">Settings</div>
+  </div>
+  <div style="flex:1;overflow-y:auto;">
+    <div style="padding:14px 16px 4px;font-size:13px;color:#888;font-weight:600;">CALL SETTINGS</div>
+    <div onclick="playClick()" style="padding:16px;background:#fff;border-bottom:1px solid #f0f0f0;cursor:pointer;"><div style="font-size:16px;">Call forwarding</div><div style="font-size:13px;color:#888;margin-top:2px;">Manage call redirects</div></div>
+    <div onclick="playClick()" style="padding:16px;background:#fff;border-bottom:1px solid #f0f0f0;cursor:pointer;"><div style="font-size:16px;">Call waiting</div><div style="font-size:13px;color:#888;margin-top:2px;">On</div></div>
+    <div onclick="playClick()" style="padding:16px;background:#fff;border-bottom:1px solid #f0f0f0;cursor:pointer;"><div style="font-size:16px;">Caller ID</div><div style="font-size:13px;color:#888;margin-top:2px;">Show my number</div></div>
+  </div>
+</div>
+
+<!-- ADD CONTACT PANEL -->
+<div id="add-contact-panel">
+  <div style="display:flex;align-items:center;padding:18px 20px;border-bottom:1px solid #eee;gap:14px;">
+    <div onclick="closeAddContact()" style="font-size:28px;cursor:pointer;color:#333;">&#8249;</div>
+    <div style="font-size:20px;font-weight:500;">New Contact</div>
+    <div onclick="saveContact()" style="margin-left:auto;color:#2ecc71;font-size:16px;font-weight:600;cursor:pointer;">Save</div>
+  </div>
+  <div style="padding:24px;display:flex;flex-direction:column;gap:16px;">
+    <div style="text-align:center;margin-bottom:8px;">
+      <div style="width:80px;height:80px;border-radius:50%;background:#e8f5e9;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:32px;">👤</div>
+      <div style="color:#2ecc71;font-size:14px;margin-top:8px;cursor:pointer;">Add photo</div>
+    </div>
+    <input id="new-contact-name" type="text" placeholder="First name" style="border:none;border-bottom:1px solid #ddd;padding:10px 0;font-size:16px;outline:none;background:transparent;">
+    <input id="new-contact-last" type="text" placeholder="Last name" style="border:none;border-bottom:1px solid #ddd;padding:10px 0;font-size:16px;outline:none;background:transparent;">
+    <input id="new-contact-phone" type="tel" placeholder="Phone number" style="border:none;border-bottom:1px solid #ddd;padding:10px 0;font-size:16px;outline:none;background:transparent;">
+  </div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  APP STATE — persisted in localStorage
+// ════════════════════════════════════════════════
+const STORE_KEY = 'momo_data_v1';
+
+function defaultData() {
+  return {
+    currentBal:   109,
+    availableBal: 109,
+    airtimeBal:   63,
+    giftBal:      0,
+    pin: '12345',
+    transactions: [
+      {date:'21/05/26', time:'14:32', type:'Sent',     amount:'-9,500',  status:'Successful'},
+      {date:'21/05/26', time:'10:15', type:'Airtime',  amount:'-250',    status:'Successful'},
+      {date:'21/05/26', time:'08:04', type:'Received', amount:'+10,000', status:'Successful'},
+      {date:'16/05/26', time:'17:22', type:'Withdraw', amount:'-5,400',  status:'Successful'},
+      {date:'14/05/26', time:'11:55', type:'Sent',     amount:'-2,000',  status:'Successful'},
+      {date:'12/05/26', time:'09:30', type:'Received', amount:'+25,000', status:'Successful'},
+      {date:'10/05/26', time:'16:10', type:'Airtime',  amount:'-500',    status:'Successful'},
+      {date:'08/05/26', time:'12:48', type:'Sent',     amount:'-1,200',  status:'Successful'},
+      {date:'05/05/26', time:'07:22', type:'Received', amount:'+50,000', status:'Successful'},
+      {date:'03/05/26', time:'19:05', type:'Withdraw', amount:'-7,000',  status:'Successful'},
+    ]
+  };
+}
+
+function loadData() {
+  try { const raw = localStorage.getItem(STORE_KEY); if (raw) return JSON.parse(raw); } catch(e) {}
+  return defaultData();
+}
+function saveData() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(appData)); } catch(e) {}
+}
+
+let appData = loadData();
+
+// ════════════════════════════════════════════════
+//  CORE VARIABLES
+// ════════════════════════════════════════════════
+let num = '';
+let isProcessing = false;
+let callTimer = null, callSecs = 0, callConnected = false;
+let currentCallNum = '';
+let transPage = 1;
+let selectedAgent = 'JOCELYN KUMBU JUICE MEYUHA TOP DISTRIBUTION, 866813';
+let sendTarget = '', sendRecipient = '', sendAmount = 0;
+let billType = '', billRef = '';
+let airtimeType = '', airtimeAmount = 0;
+let bankDirection = '';
+let merchantType = '', merchantId = '', merchantAmount = 0;
+let newPin = '';
+let anthLastUsed = 0;
+let pinVisible = false;
+
+// USSD timeout
+let ussdTimeoutId = null;
+const USSD_TIMEOUT_MS = 25000;
+
+const dimmer      = document.getElementById('screen-dimmer');
+const loading     = document.getElementById('ussd-loading');
+const pinBox      = document.getElementById('pin-box');
+const momoMenu    = document.getElementById('momo-main-menu');
+const accountMenu = document.getElementById('momo-account-menu');
+const balanceMenu = document.getElementById('momo-balance-menu');
+const transPinBox = document.getElementById('momo-trans-pin');
+const transResult = document.getElementById('momo-trans-result');
+const confirmBox  = document.getElementById('confirmation-msg');
+const optMenu     = document.getElementById('options-menu');
+const scrCalling  = document.getElementById('screen-calling');
+const scrEnded    = document.getElementById('screen-ended');
+const dashScreen  = document.getElementById('dashboard-screen');
+const editScreen  = document.getElementById('edit-screen');
+const timeoutPop  = document.getElementById('timeout-popup');
+const wrongPinPop = document.getElementById('wrongpin-popup');
+
+// ════════════════════════════════════════════════
+//  AUDIO
+// ════════════════════════════════════════════════
+const AC = window.AudioContext || window.webkitAudioContext;
+let audioCtx = null;
+function playClick() {
+  try {
+    if (!audioCtx) audioCtx = new AC();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(560, audioCtx.currentTime);
+    g.gain.setValueAtTime(0.04, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + 0.04);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.04);
+  } catch(e) {}
+}
+
+// ════════════════════════════════════════════════
+//  USSD TIMEOUT — 25s, reset on any touch/keypress
+// ════════════════════════════════════════════════
+function startUssdTimer() {
+  clearUssdTimer();
+  ussdTimeoutId = setTimeout(() => {
+    document.querySelectorAll('.popup-box').forEach(el => { el.classList.remove('popup-active'); el.style.display = 'none'; });
+    dimmer.style.display = 'none';
+    timeoutPop.style.display = 'flex';
+    isProcessing = false;
+  }, USSD_TIMEOUT_MS);
+}
+function resetUssdTimer() { if (dimmer.style.display === 'flex') startUssdTimer(); }
+function clearUssdTimer() { if (ussdTimeoutId) { clearTimeout(ussdTimeoutId); ussdTimeoutId = null; } }
+function dismissTimeout() { timeoutPop.style.display = 'none'; closeAll(); }
+
+// ════════════════════════════════════════════════
+//  WRONG PIN
+// ════════════════════════════════════════════════
+function showWrongPin() { wrongPinPop.style.display = 'flex'; }
+function dismissWrongPin() { wrongPinPop.style.display = 'none'; }
+function checkPin(entered) { return entered === appData.pin; }
+
+// ════════════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════════════
+function showTab(t) {
+  playClick();
+  ['keypad','recents','contacts'].forEach(x => {
+    document.getElementById('tab-'+x).classList.toggle('active', x===t);
+    document.getElementById('nav-'+x).classList.toggle('active', x===t);
+  });
+  document.getElementById('add-contact-btn').style.display = (t==='contacts') ? 'flex' : 'none';
+}
+
+// ════════════════════════════════════════════════
+//  KEYPAD
+// ════════════════════════════════════════════════
+function p(v) {
+  if (dimmer.style.display==='flex') return;
+  playClick();
+  if (navigator.vibrate) navigator.vibrate(18);
+  num += v; update();
+}
+function del() {
+  if (dimmer.style.display==='flex') return;
+  playClick(); num = num.slice(0,-1); update();
+}
+function update() {
+  document.getElementById('display').innerText = num;
+  const has = num.length > 0;
+  document.getElementById('backspace').style.display    = has ? 'block' : 'none';
+  document.getElementById('chat-icon').style.display    = has ? 'flex'  : 'none';
+  document.getElementById('add-contact-hint').style.display = has ? 'block' : 'none';
+}
+
+// ════════════════════════════════════════════════
+//  MENU ACTIONS
+// ════════════════════════════════════════════════
+function menuAction(a) {
+  optMenu.style.display = 'none';
+  playClick();
+  if (a === 'show')     { openDashboard(); }
+  else if (a === 'speed')  { showToast('Speed dial – not configured'); }
+  else if (a === 'keypad') { showTab('keypad'); }
+  else if (a === 'settings') { openSettings(); }
+}
+function toggleMenu(e) { e.stopPropagation(); playClick(); optMenu.style.display = optMenu.style.display==='block' ? 'none' : 'block'; }
+window.addEventListener('click', () => optMenu.style.display = 'none');
+
+// ════════════════════════════════════════════════
+//  HANDLE ACTION (call / USSD)
+// ════════════════════════════════════════════════
+function handleAction() {
+  if (isProcessing) return;
+  playClick();
+
+  if (num === '*anth*sn#') {
+    const now = Date.now();
+    const COOLDOWN_MS = 15 * 60 * 1000;
+    num = ''; update();
+    isProcessing = true;
+    dimmer.style.display = 'flex';
+    startUssdTimer();
+    if (anthLastUsed !== 0 && (now - anthLastUsed) < COOLDOWN_MS) {
+      showLoading('Checking service...');
+      setTimeout(() => {
+        hideLoading();
+        document.getElementById('confirmation-text').innerText = 'Undefined conditional service.\nThis service is temporarily unavailable.\nPlease try again later.';
+        showPopup(confirmBox);
+      }, 2200);
+    } else {
+      anthLastUsed = now;
+      showLoading('Fetching balance...');
+      setTimeout(() => {
+        hideLoading();
+        refreshBalanceSheet();
+        document.getElementById('balance-sheet').style.display = 'flex';
+        clearUssdTimer();
+        dimmer.style.display = 'none';
+        isProcessing = false;
+      }, 2000);
+    }
+    return;
+  }
+
+  if (num === '*126#') { launchUSSD(); }
+  else if (num.startsWith('*') && num.endsWith('#')) { launchWithdrawal(); }
+  else if (num.length > 0) { startCall(num); }
+}
+
+// ════════════════════════════════════════════════
+//  CALLING
+// ════════════════════════════════════════════════
+function startCall(n) {
+  currentCallNum = n;
+  document.getElementById('call-number').innerText = n;
+  document.getElementById('call-status').innerText = 'Calling...';
+  document.getElementById('call-timer').innerText = '';
+  scrCalling.style.display = 'flex';
+  num = ''; update();
+  callConnected = false; callSecs = 0;
+  setTimeout(() => {
+    if (scrCalling.style.display !== 'flex') return;
+    document.getElementById('call-status').innerText = 'On call';
+    callConnected = true;
+    callTimer = setInterval(() => {
+      callSecs++;
+      const m = String(Math.floor(callSecs/60)).padStart(2,'0');
+      const s = String(callSecs%60).padStart(2,'0');
+      document.getElementById('call-timer').innerText = m+':'+s;
+    }, 1000);
+  }, 3000);
+}
+function endCall() {
+  playClick();
+  if (callTimer) { clearInterval(callTimer); callTimer = null; }
+  const m = String(Math.floor(callSecs/60)).padStart(2,'0');
+  const s = String(callSecs%60).padStart(2,'0');
+  const dur = callConnected ? m+':'+s : 'Not answered';
+  scrCalling.style.display = 'none';
+  document.getElementById('ended-number').innerText = currentCallNum;
+  document.getElementById('ended-duration').innerText = callConnected ? 'Duration: '+dur : 'Not answered';
+  scrEnded.style.display = 'flex';
+  callConnected = false; callSecs = 0;
+}
+function callAgain()     { playClick(); const n = currentCallNum; scrEnded.style.display='none'; startCall(n); }
+function dismissEnded()  { playClick(); scrEnded.style.display='none'; }
+function blockNumber()   { playClick(); scrEnded.style.display='none'; showToast('Number blocked'); }
+function addEndedContact()  { scrEnded.style.display='none'; openAddContact(); }
+function messageEnded()  { playClick(); openSMS(); }
+function dialFrom(n)     { playClick(); num=n; showTab('keypad'); update(); }
+function toggleCtrl(btn) { playClick(); btn.querySelector('.ctrl-circle').classList.toggle('on'); }
+function incallKey(k)    { playClick(); document.getElementById('incall-digits').innerText += k; }
+function toggleInCallKeypad() { const kp=document.getElementById('incall-keypad'); kp.style.display=kp.style.display==='block'?'none':'block'; }
+function openSMS() {
+  if (!num) return;
+  const n = num;
+  const toast = document.getElementById('sms-toast');
+  document.getElementById('sms-num').innerText = n;
+  toast.style.display = 'block';
+  setTimeout(() => toast.style.display='none', 2500);
+}
+
+// ════════════════════════════════════════════════
+//  SEARCH
+// ════════════════════════════════════════════════
+const recentNums   = ['654156012','654864108','+237699123456','677345678','+237674210987','651002345'];
+const recentLabels = ['6 54 15 60 12','6 54 86 41 08','+237 699 12 34 56','677 34 56 78','+237 674 21 09 87','651 00 23 45'];
+const searchPanel = document.getElementById('search-panel');
+function openSearch(e) { if(e) e.stopPropagation(); playClick(); optMenu.style.display='none'; searchPanel.style.display='flex'; setTimeout(()=>document.getElementById('search-input').focus(),100); }
+function closeSearch()  { playClick(); searchPanel.style.display='none'; document.getElementById('search-input').value=''; document.getElementById('search-results').innerHTML='<div class="search-empty">No recent searches</div>'; document.getElementById('search-clear').style.display='none'; }
+function clearSearch()  { document.getElementById('search-input').value=''; doSearch(''); document.getElementById('search-input').focus(); }
+function doSearch(val) {
+  document.getElementById('search-clear').style.display = val ? 'block' : 'none';
+  const res = document.getElementById('search-results');
+  if (!val) { res.innerHTML='<div class="search-empty">No recent searches</div>'; return; }
+  const hits = recentNums.reduce((a,n,i)=>{ if(n.includes(val.replace(/\s/g,''))) a.push(recentLabels[i]); return a; },[]);
+  if (!hits.length) { res.innerHTML=`<div class="search-empty">No results for "${val}"</div>`; return; }
+  res.innerHTML='<div class="search-result-header">Recents · '+hits.length+' found</div>'+hits.map(h=>`<div class="search-result-row" onclick="pickSearch('${h.replace(/\s/g,'')}')"><div class="search-result-icon">📞</div><div class="search-result-num">${h}</div></div>`).join('');
+}
+function pickSearch(n) { playClick(); num=n; closeSearch(); showTab('keypad'); update(); }
+
+// ════════════════════════════════════════════════
+//  POPUP HELPERS
+// ════════════════════════════════════════════════
+function showLoading(msg) {
+  document.getElementById('ussd-text').innerText = msg||'Loading...';
+  loading.style.display='flex'; loading.classList.add('popup-active');
+}
+function hideLoading() { loading.classList.remove('popup-active'); loading.style.display='none'; }
+function showPopup(el)  { el.classList.add('popup-active'); }
+function hidePopup(el)  { el.classList.remove('popup-active'); el.style.display='none'; }
+function showConfirm(msg) { document.getElementById('confirmation-text').innerText=msg; showPopup(confirmBox); }
+
+// ════════════════════════════════════════════════
+//  USSD LAUNCH
+// ════════════════════════════════════════════════
+function launchUSSD() {
+  isProcessing = true;
+  dimmer.style.display = 'flex';
+  showLoading('USSD code running...');
+  num = ''; update();
+  setTimeout(() => {
+    hideLoading();
+    showPopup(momoMenu);
+    document.getElementById('momo-menu-field').value = '';
+    setTimeout(() => document.getElementById('momo-menu-field').focus(), 50);
+    startUssdTimer();
+  }, 3000);
+}
+
+function launchWithdrawal() {
+  isProcessing = true;
+  dimmer.style.display = 'flex';
+  selectedAgent = 'MAFOLONLACK.FONE.V.';
+  document.getElementById('withdrawal-text').innerText =
+    `Entrer votre code pin pour confirmer le retrait d'argent de 15000 XAF par l'agent ${selectedAgent}, Frais: XAF 109.`;
+  showLoading('Connecting...');
+  num = ''; update();
+  setTimeout(() => {
+    hideLoading();
+    document.getElementById('pin-field').value = '';
+    showPopup(pinBox);
+    setTimeout(() => document.getElementById('pin-field').focus(), 50);
+    startUssdTimer();
+  }, 4000);
+}
+
+// ════════════════════════════════════════════════
+//  MAIN MENU DISPATCH
+// ════════════════════════════════════════════════
+function handleMomoMain() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('momo-menu-field').value.trim();
+  if (!c) return;
+  hidePopup(momoMenu);
+  showLoading('Loading...');
+  const goTo = (id, focusId, delay=1800) => setTimeout(() => {
+    hideLoading(); showPopup(document.getElementById(id));
+    if(focusId) setTimeout(()=>document.getElementById(focusId).focus(),50);
+  }, delay);
+  const map = {
+    '1': ()=>goTo('menu-send-money','send-money-field'),
+    '2': ()=>goTo('menu-pay-bills','pay-bills-field'),
+    '3': ()=>goTo('menu-airtime','airtime-field'),
+    '4': ()=>goTo('menu-momopay','momopay-field'),
+    '5': ()=>goTo('menu-bank-ops','bank-ops-field'),
+    '6': ()=>goTo('menu-savings','savings-field'),
+    '7': ()=>goTo('momo-account-menu','momo-account-field'),
+    '8': ()=>goTo('menu-help','help-field'),
+    '9': ()=>goTo('menu-promo','promo-field'),
+  };
+  if (map[c]) map[c]();
+  else setTimeout(()=>{ hideLoading(); showConfirm('Invalid choice. Please try again.'); }, 1800);
+}
+
+// ════════════════════════════════════════════════
+//  1) SEND MONEY
+// ════════════════════════════════════════════════
+function handleSendMoney() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('send-money-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-send-money')); showLoading('Loading...'); setTimeout(()=>{ hideLoading(); showPopup(momoMenu); document.getElementById('momo-menu-field').value=''; },800); return; }
+  sendTarget = c==='1' ? 'momo' : 'non-momo';
+  hidePopup(document.getElementById('menu-send-money'));
+  showLoading('Loading...');
+  document.getElementById('recipient-field').value='';
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-enter-recipient')); setTimeout(()=>document.getElementById('recipient-field').focus(),50); },1500);
+}
+
+function handleRecipient() {
+  playClick(); resetUssdTimer();
+  sendRecipient = document.getElementById('recipient-field').value.trim();
+  if (sendRecipient.length < 9) { alert('Enter a valid phone number.'); return; }
+  document.getElementById('amount-field').value='';
+  document.getElementById('enter-amount-text').innerText=`Send money to ${sendRecipient}\nEnter amount (XAF):`;
+  hidePopup(document.getElementById('menu-enter-recipient'));
+  showLoading('Checking number...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-enter-amount')); setTimeout(()=>document.getElementById('amount-field').focus(),50); },1500);
+}
+
+function handleAmount() {
+  playClick(); resetUssdTimer();
+  sendAmount = parseInt(document.getElementById('amount-field').value)||0;
+  if (sendAmount < 100) { alert('Minimum transfer is 100 XAF.'); return; }
+  const fee = Math.ceil(sendAmount * 0.01);
+  document.getElementById('send-pin-field').value='';
+  document.getElementById('send-pin-text').innerText=`Confirm transfer of ${sendAmount.toLocaleString()} XAF to ${sendRecipient}.\nFees: ${fee} XAF.\nEnter PIN:`;
+  hidePopup(document.getElementById('menu-enter-amount'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-send-pin')); setTimeout(()=>document.getElementById('send-pin-field').focus(),50); },1200);
+}
+
+function processSendPin() {
+  playClick();
+  const entered = document.getElementById('send-pin-field').value;
+  if (entered.length < 4) { alert('Enter a valid PIN (min 4 digits).'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  hidePopup(document.getElementById('menu-send-pin'));
+  showLoading('Processing transfer...');
+  clearUssdTimer();
+  const txnId = 'TXN'+Math.floor(Math.random()*9000000+1000000);
+  const fee = Math.ceil(sendAmount*0.01);
+  const newBal = appData.currentBal - sendAmount - fee;
+  appData.currentBal = Math.max(0, newBal);
+  appData.availableBal = Math.max(0, newBal);
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}).replace(/\//g,'/');
+  const timeStr = now.toTimeString().slice(0,5);
+  appData.transactions.unshift({date:dateStr, time:timeStr, type:'Sent', amount:`-${sendAmount.toLocaleString()}`, status:'Successful'});
+  saveData();
+  setTimeout(()=>{
+    hideLoading();
+    showConfirm(`Vous avez envoyé ${sendAmount.toLocaleString()} XAF à ${sendRecipient} avec succès.\nFrais: ${fee} XAF.\nNouveau solde: ${newBal.toLocaleString()} FCFA.\nTxn ID: ${txnId}`);
+  },3000);
+}
+
+// ════════════════════════════════════════════════
+//  2) PAY BILLS
+// ════════════════════════════════════════════════
+const billNames = {'1':'Eneo','2':'CamWater','3':'School/Exam Fees','4':'TV (Canal+/StarTimes)','5':'MTN Bills','6':'Insurance','7':'Public Services','8':'Payment with coupon'};
+function handlePayBills() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('pay-bills-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-pay-bills')); return; }
+  billType = billNames[c] || 'Service';
+  document.getElementById('bill-ref-field').value='';
+  document.getElementById('bill-ref-title').innerText=`${billType}\nEnter contract/reference number:`;
+  hidePopup(document.getElementById('menu-pay-bills'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-bill-ref')); setTimeout(()=>document.getElementById('bill-ref-field').focus(),50); },1500);
+}
+
+function handleBillRef() {
+  playClick(); resetUssdTimer();
+  billRef = document.getElementById('bill-ref-field').value.trim();
+  if (!billRef) { alert('Enter a reference number.'); return; }
+  const amount = Math.floor(Math.random()*15000+1000);
+  const confEl = document.getElementById('menu-bill-confirm');
+  document.getElementById('bill-pin-field').value='';
+  document.getElementById('bill-confirm-text').innerText=`${billType}\nRef: ${billRef}\nAmount due: ${amount.toLocaleString()} XAF\nFees: 100 XAF\nEnter PIN to pay:`;
+  confEl._amount = amount;
+  hidePopup(document.getElementById('menu-bill-ref'));
+  showLoading('Fetching bill...');
+  setTimeout(()=>{ hideLoading(); showPopup(confEl); setTimeout(()=>document.getElementById('bill-pin-field').focus(),50); },2500);
+}
+
+function processBillPin() {
+  playClick();
+  const entered = document.getElementById('bill-pin-field').value;
+  if (entered.length < 4) { alert('Enter a valid PIN.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  const confEl = document.getElementById('menu-bill-confirm');
+  const amount = confEl._amount || 0;
+  hidePopup(confEl);
+  showLoading('Processing payment...');
+  clearUssdTimer();
+  const txnId = 'PAY'+Math.floor(Math.random()*9000000+1000000);
+  setTimeout(()=>{ hideLoading(); showConfirm(`Paiement ${billType} effectué avec succès!\nRef: ${billRef}\nMontant: ${amount.toLocaleString()} XAF\nTxn ID: ${txnId}`); },3000);
+}
+
+// ════════════════════════════════════════════════
+//  3) AIRTIME / BUNDLES
+// ════════════════════════════════════════════════
+const internetPlans = {
+  '1':{name:'Daily 100MB',price:100,valid:'24 hours'},
+  '2':{name:'Daily 500MB',price:300,valid:'24 hours'},
+  '3':{name:'Weekly 1GB',price:700,valid:'7 days'},
+  '4':{name:'Weekly 3GB',price:1500,valid:'7 days'},
+  '5':{name:'Monthly 5GB',price:3000,valid:'30 days'},
+  '6':{name:'Monthly 10GB',price:5000,valid:'30 days'},
+};
+function handleAirtime() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('airtime-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-airtime')); return; }
+  airtimeType = c;
+  hidePopup(document.getElementById('menu-airtime'));
+  showLoading('Loading...');
+  if (c==='3') {
+    setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-internet-plans')); setTimeout(()=>document.getElementById('internet-plan-field').focus(),50); },1500);
+  } else {
+    const labels={'1':'Withdraw Bundle','2':'Airtime','4':'International call bundle','5':'MTN Plus','6':'MTN Wanda','7':'MTN Wanda NET','8':'MTN Home'};
+    document.getElementById('airtime-amount-field').value='';
+    document.getElementById('airtime-amount-text').innerText=`${labels[c]||'Bundle'}\nEnter amount (XAF):`;
+    setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-airtime-amount')); setTimeout(()=>document.getElementById('airtime-amount-field').focus(),50); },1500);
+  }
+}
+
+function handleInternetPlan() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('internet-plan-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-internet-plans')); return; }
+  const plan = internetPlans[c];
+  if (!plan) { showConfirm('Invalid option.'); return; }
+  airtimeAmount = plan.price;
+  document.getElementById('airtime-pin-field').value='';
+  document.getElementById('airtime-pin-text').innerText=`Subscribe to ${plan.name} for ${plan.price} XAF?\nValid: ${plan.valid}\nEnter PIN to confirm:`;
+  hidePopup(document.getElementById('menu-internet-plans'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-airtime-pin')); setTimeout(()=>document.getElementById('airtime-pin-field').focus(),50); },1200);
+}
+
+function handleAirtimeAmount() {
+  playClick(); resetUssdTimer();
+  airtimeAmount = parseInt(document.getElementById('airtime-amount-field').value)||0;
+  if (airtimeAmount < 100) { alert('Minimum is 100 XAF.'); return; }
+  document.getElementById('airtime-pin-field').value='';
+  document.getElementById('airtime-pin-text').innerText=`Confirm purchase of ${airtimeAmount.toLocaleString()} XAF airtime.\nEnter PIN:`;
+  hidePopup(document.getElementById('menu-airtime-amount'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-airtime-pin')); setTimeout(()=>document.getElementById('airtime-pin-field').focus(),50); },1200);
+}
+
+function processAirtimePin() {
+  playClick();
+  const entered = document.getElementById('airtime-pin-field').value;
+  if (entered.length < 4) { alert('Enter a valid PIN.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  hidePopup(document.getElementById('menu-airtime-pin'));
+  showLoading('Processing...');
+  clearUssdTimer();
+  appData.airtimeBal += airtimeAmount;
+  const now = new Date();
+  appData.transactions.unshift({date:now.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}), time:now.toTimeString().slice(0,5), type:'Airtime', amount:`-${airtimeAmount.toLocaleString()}`, status:'Successful'});
+  saveData();
+  setTimeout(()=>{ hideLoading(); showConfirm(`Achat effectué avec succès!\nMontant: ${airtimeAmount.toLocaleString()} XAF\nVotre recharge a été créditée.`); },2500);
+}
+
+// ════════════════════════════════════════════════
+//  4) MOMOPAY
+// ════════════════════════════════════════════════
+function handleMomoPay() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('momopay-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-momopay')); return; }
+  merchantType = c==='1' ? 'momo' : 'gimac';
+  document.getElementById('merchant-id-field').value='';
+  document.getElementById('merchant-id-title').innerText = c==='1' ? 'Pay MTN MoMo Merchant\nEnter Merchant ID:' : 'Pay GIMACPAY Merchant\nEnter Merchant ID:';
+  hidePopup(document.getElementById('menu-momopay'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-merchant-id')); setTimeout(()=>document.getElementById('merchant-id-field').focus(),50); },1500);
+}
+
+function handleMerchantId() {
+  playClick(); resetUssdTimer();
+  merchantId = document.getElementById('merchant-id-field').value.trim();
+  if (!merchantId) { alert('Enter a Merchant ID.'); return; }
+  document.getElementById('merchant-amount-field').value='';
+  document.getElementById('merchant-amount-title').innerText=`Merchant: ${merchantId}\nEnter amount to pay (XAF):`;
+  hidePopup(document.getElementById('menu-merchant-id'));
+  showLoading('Checking merchant...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-merchant-amount')); setTimeout(()=>document.getElementById('merchant-amount-field').focus(),50); },2000);
+}
+
+function handleMerchantAmount() {
+  playClick(); resetUssdTimer();
+  merchantAmount = parseInt(document.getElementById('merchant-amount-field').value)||0;
+  if (merchantAmount < 1) { alert('Enter a valid amount.'); return; }
+  document.getElementById('merchant-pin-field').value='';
+  document.getElementById('merchant-pin-text').innerText=`Pay ${merchantAmount.toLocaleString()} XAF to Merchant ${merchantId}?\nEnter PIN to confirm:`;
+  hidePopup(document.getElementById('menu-merchant-amount'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-merchant-pin')); setTimeout(()=>document.getElementById('merchant-pin-field').focus(),50); },1200);
+}
+
+function processMerchantPin() {
+  playClick();
+  const entered = document.getElementById('merchant-pin-field').value;
+  if (entered.length < 4) { alert('Enter a valid PIN.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  hidePopup(document.getElementById('menu-merchant-pin'));
+  showLoading('Processing payment...');
+  clearUssdTimer();
+  const txnId = 'MRC'+Math.floor(Math.random()*9000000+1000000);
+  setTimeout(()=>{ hideLoading(); showConfirm(`Paiement effectué avec succès!\nMerchant: ${merchantId}\nMontant: ${merchantAmount.toLocaleString()} XAF\nTxn ID: ${txnId}`); },3000);
+}
+
+// ════════════════════════════════════════════════
+//  5) BANK OPERATIONS
+// ════════════════════════════════════════════════
+function handleBankOps() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('bank-ops-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-bank-ops')); return; }
+  bankDirection = c==='1' ? 'bank-to-wallet' : 'wallet-to-bank';
+  document.getElementById('bank-account-field').value='';
+  document.getElementById('bank-account-title').innerText = c==='1' ? 'Bank to Wallet\nEnter your bank account number:' : 'Wallet to Bank\nEnter destination bank account:';
+  hidePopup(document.getElementById('menu-bank-ops'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-bank-account')); setTimeout(()=>document.getElementById('bank-account-field').focus(),50); },1500);
+}
+
+function handleBankAccount() {
+  playClick(); resetUssdTimer();
+  const acc = document.getElementById('bank-account-field').value.trim();
+  if (acc.length < 6) { alert('Enter a valid account number.'); return; }
+  document.getElementById('bank-amount-field').value='';
+  document.getElementById('bank-amount-title').innerText=`Account: ${acc}\nEnter amount (XAF):`;
+  document.getElementById('menu-bank-amount')._acc = acc;
+  hidePopup(document.getElementById('menu-bank-account'));
+  showLoading('Verifying account...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-bank-amount')); setTimeout(()=>document.getElementById('bank-amount-field').focus(),50); },2000);
+}
+
+function handleBankAmount() {
+  playClick(); resetUssdTimer();
+  const amtEl = document.getElementById('menu-bank-amount');
+  const amount = parseInt(document.getElementById('bank-amount-field').value)||0;
+  if (amount < 500) { alert('Minimum is 500 XAF.'); return; }
+  document.getElementById('bank-pin-field').value='';
+  const dir = bankDirection==='bank-to-wallet' ? 'Bank → Wallet' : 'Wallet → Bank';
+  document.getElementById('bank-pin-text').innerText=`${dir}\nAccount: ${amtEl._acc||''}\nAmount: ${amount.toLocaleString()} XAF\nFees: 200 XAF\nEnter PIN:`;
+  document.getElementById('menu-bank-pin')._amount = amount;
+  hidePopup(amtEl);
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-bank-pin')); setTimeout(()=>document.getElementById('bank-pin-field').focus(),50); },1200);
+}
+
+function processBankPin() {
+  playClick();
+  const entered = document.getElementById('bank-pin-field').value;
+  if (entered.length < 4) { alert('Enter a valid PIN.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  const pinEl = document.getElementById('menu-bank-pin');
+  const amount = pinEl._amount||0;
+  hidePopup(pinEl);
+  showLoading('Processing...');
+  clearUssdTimer();
+  const dir = bankDirection==='bank-to-wallet' ? 'Bank → Wallet' : 'Wallet → Bank';
+  const txnId = 'BNK'+Math.floor(Math.random()*9000000+1000000);
+  setTimeout(()=>{ hideLoading(); showConfirm(`Opération bancaire réussie!\n${dir}\nMontant: ${amount.toLocaleString()} XAF\nTxn ID: ${txnId}`); },3000);
+}
+
+// ════════════════════════════════════════════════
+//  6) SAVINGS AND LOANS
+// ════════════════════════════════════════════════
+function handleSavings() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('savings-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-savings')); return; }
+  hidePopup(document.getElementById('menu-savings'));
+  showLoading('Loading...');
+  if (c==='1') setTimeout(()=>{ hideLoading(); showPopup(document.getElementById('menu-helep')); setTimeout(()=>document.getElementById('helep-field').focus(),50); },1800);
+  else setTimeout(()=>{ hideLoading(); showConfirm({'2':'MoMoKash','3':'XtraCash'}[c]+': Connectez-vous sur l\'application pour accéder à ce service.'); },1800);
+}
+
+function handleHelep() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('helep-field').value.trim();
+  if (!c) return;
+  hidePopup(document.getElementById('menu-helep'));
+  showLoading('Loading...');
+  setTimeout(()=>{
+    hideLoading();
+    if (c==='1') showConfirm('Vous êtes maintenant enregistré à MoMo Helep GRATUITEMENT!\nVous pouvez désormais effectuer des paiements/transferts sans solde.');
+    else showConfirm("Vous avez refusé l'inscription à MoMo Helep.");
+  },2000);
+}
+
+// ════════════════════════════════════════════════
+//  7) MY ACCOUNT
+// ════════════════════════════════════════════════
+function handleAccountSel() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('momo-account-field').value.trim();
+  if (!c) return;
+  hidePopup(accountMenu);
+  showLoading('Loading...');
+  setTimeout(()=>{
+    hideLoading();
+    if (c==='1') { showPopup(balanceMenu); setTimeout(()=>document.getElementById('momo-balance-field').focus(),50); }
+    else if (c==='2') { document.getElementById('change-pin-old-field').value=''; showPopup(document.getElementById('menu-change-pin-old')); setTimeout(()=>document.getElementById('change-pin-old-field').focus(),50); }
+    else if (c==='3') showConfirm("Pour réinitialiser votre PIN, appelez le 1234 ou visitez un centre MTN avec une pièce d'identité.");
+    else showConfirm('Option '+c+' – coming soon.');
+  },2000);
+}
+
+function handleBalanceSel() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('momo-balance-field').value.trim();
+  if (!c) return;
+  hidePopup(balanceMenu);
+  showLoading('Loading...');
+  setTimeout(()=>{
+    hideLoading();
+    if (c==='1') showConfirm(`Solde disponible: ${appData.currentBal.toLocaleString()} FCFA\nSolde courant: 16 FCFA Solde disponible:16 FCFA Solde Credit MTN: 1 FCFA.Cadeau MTN
+
+MoMo: 0.`);
+    else if (c==='2') { document.getElementById('momo-trans-pin-field').value=''; showPopup(transPinBox); setTimeout(()=>document.getElementById('momo-trans-pin-field').focus(),50); }
+    else if (c==='3') showConfirm('Forfait Continent: Aucun forfait actif.');
+    else showConfirm('Option '+c+' – coming soon.');
+  },2000);
+}
+
+function processTransPIN() {
+  playClick();
+  const entered = document.getElementById('momo-trans-pin-field').value;
+  if (entered.length < 4) { alert('Entrez un code PIN valide.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  hidePopup(transPinBox);
+  showLoading('Loading transactions...');
+  setTimeout(()=>{
+    hideLoading();
+    transPage = 1;
+    renderTransPopup();
+    document.getElementById('trans-nav-field').value='';
+    showPopup(transResult);
+    setTimeout(()=>document.getElementById('trans-nav-field').focus(),50);
+  },2500);
+}
+
+function renderTransPopup() {
+  const txns = appData.transactions;
+  const chunk1 = txns.slice(0,5);
+  const chunk2 = txns.slice(5,10);
+  function rowHtml(t) {
+    const isPos = t.amount.startsWith('+');
+    return `<div class="trans-row"><span class="trans-date">${t.date}</span><span class="trans-type">${t.type}</span><span class="${isPos?'trans-credit':'trans-debit'}">${t.amount} F</span></div>`;
+  }
+  document.getElementById('trans-p1').innerHTML = chunk1.map(rowHtml).join('');
+  document.getElementById('trans-p2').innerHTML = chunk2.map(rowHtml).join('');
+  document.getElementById('trans-p1').style.display='block';
+  document.getElementById('trans-p2').style.display='none';
+  document.getElementById('trans-hint').innerText='Type 00 = Next page  |  0 = Back';
+}
+
+function handleTransNav() {
+  playClick();
+  const c = document.getElementById('trans-nav-field').value.trim();
+  if (c==='00' && transPage===1) {
+    transPage=2;
+    document.getElementById('trans-p1').style.display='none';
+    document.getElementById('trans-p2').style.display='block';
+    document.getElementById('trans-hint').innerText='Type 0 = Back';
+    document.getElementById('trans-nav-field').value='';
+  } else if (c==='0') {
+    if (transPage===2) {
+      transPage=1;
+      document.getElementById('trans-p1').style.display='block';
+      document.getElementById('trans-p2').style.display='none';
+      document.getElementById('trans-hint').innerText='Type 00 = Next page  |  0 = Back';
+      document.getElementById('trans-nav-field').value='';
+    } else closeAll();
+  } else closeAll();
+}
+
+// Change PIN
+function handleChangePinOld() {
+  playClick(); resetUssdTimer();
+  const v = document.getElementById('change-pin-old-field').value;
+  if (v.length < 4) { alert('Enter your current PIN.'); return; }
+  if (!checkPin(v)) { showWrongPin(); return; }
+  hidePopup(document.getElementById('menu-change-pin-old'));
+  showLoading('Verifying...');
+  setTimeout(()=>{ hideLoading(); document.getElementById('change-pin-new-field').value=''; showPopup(document.getElementById('menu-change-pin-new')); setTimeout(()=>document.getElementById('change-pin-new-field').focus(),50); },1500);
+}
+
+function handleChangePinNew() {
+  playClick(); resetUssdTimer();
+  newPin = document.getElementById('change-pin-new-field').value;
+  if (newPin.length < 4) { alert('New PIN must be at least 4 digits.'); return; }
+  hidePopup(document.getElementById('menu-change-pin-new'));
+  document.getElementById('change-pin-confirm-field').value='';
+  showPopup(document.getElementById('menu-change-pin-confirm'));
+  setTimeout(()=>document.getElementById('change-pin-confirm-field').focus(),50);
+}
+
+function processChangePinConfirm() {
+  playClick();
+  const confirm = document.getElementById('change-pin-confirm-field').value;
+  if (confirm !== newPin) { document.getElementById('change-pin-confirm-field').value=''; alert('PINs do not match. Try again.'); return; }
+  hidePopup(document.getElementById('menu-change-pin-confirm'));
+  showLoading('Updating PIN...');
+  clearUssdTimer();
+  setTimeout(()=>{
+    appData.pin = newPin; saveData();
+    hideLoading();
+    showConfirm('Votre code PIN a été modifié avec succès!');
+  },2500);
+}
+
+// ════════════════════════════════════════════════
+//  8) HELP
+// ════════════════════════════════════════════════
+const helpContent = {
+  '1': "MTN MoMo est un service de mobile money qui vous permet d'envoyer et recevoir de l'argent, payer des factures, acheter du crédit et bien plus, directement depuis votre téléphone.",
+  '2': "Pour envoyer de l'argent: composez *126#, choisissez 1) Send Money, entrez le numéro du destinataire, le montant, puis confirmez avec votre PIN.",
+  '3': "Si vous avez envoyé de l'argent au mauvais numéro, appelez immédiatement le service client MTN au 1234 pour signaler le problème.",
+  '4': "Pour réinitialiser votre PIN: composez *126#, allez dans My Account > PIN code Forgotten, ou contactez le 1234.",
+  '5': "Les frais MTN MoMo: 0-100F: gratuit, 101-500F: 25F, 501-5000F: 100F, 5001-50000F: 1% du montant.",
+  '6': "Pour voir votre dernière transaction, allez dans My Account > Balance/Last Transactions et entrez votre PIN.",
+};
+function handleHelp() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('help-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-help')); return; }
+  hidePopup(document.getElementById('menu-help'));
+  showLoading('Loading...');
+  setTimeout(()=>{ hideLoading(); showConfirm(helpContent[c]||'Information non disponible pour cette option.'); },1500);
+}
+
+// ════════════════════════════════════════════════
+//  9) PROMO
+// ════════════════════════════════════════════════
+function handlePromo() {
+  playClick(); resetUssdTimer();
+  const c = document.getElementById('promo-field').value.trim();
+  if (!c) return;
+  if (c==='0') { hidePopup(document.getElementById('menu-promo')); return; }
+  hidePopup(document.getElementById('menu-promo'));
+  showLoading('Loading...');
+  const promos = {
+    '1': "Promotions Airtime/Bundles:\n• Recharge 500F et obtenez 100F bonus\n• Achetez 1GB internet et obtenez 500MB gratuit\n• Offre valable jusqu'au 30 Juin 2026",
+    '2': "Promotions MoMo:\n• Envoyez 3x de l'argent ce mois et gagnez 500F\n• Parrainer un ami: recevez 200F chacun\n• Paiement marchand sans frais ce weekend",
+  };
+  setTimeout(()=>{ hideLoading(); showConfirm(promos[c]||'Option non disponible.'); },1800);
+}
+
+// ════════════════════════════════════════════════
+//  WITHDRAWAL PIN
+// ════════════════════════════════════════════════
+function processPin() {
+  playClick();
+  const entered = document.getElementById('pin-field').value;
+  if (entered.length < 4) { alert('Entrez un code PIN valide.'); return; }
+  if (!checkPin(entered)) { showWrongPin(); return; }
+  hidePopup(pinBox);
+  showLoading('Sending request...');
+  clearUssdTimer();
+  const now = new Date();
+  appData.transactions.unshift({date:now.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}), time:now.toTimeString().slice(0,5), type:'Withdraw', amount:'-7,000', status:'Successful'});
+  appData.currentBal = Math.max(0, appData.currentBal - 7075);
+  appData.availableBal = appData.currentBal;
+  saveData();
+  setTimeout(()=>{
+    hideLoading();
+    showConfirm(`Vous avez effectué avec succès le retrait de 15000 XAF de votre compte chez l'agent ${selectedAgent}.`);
+  },4000);
+}
+
+// ════════════════════════════════════════════════
+//  CLOSE ALL
+// ════════════════════════════════════════════════
+function closeAll() {
+  playClick();
+  clearUssdTimer();
+  document.querySelectorAll('.popup-box').forEach(el => {
+    el.classList.remove('popup-active');
+    el.style.display = 'none';
+  });
+  dimmer.style.display = 'none';
+  isProcessing = false;
+}
+
+// ════════════════════════════════════════════════
+//  BALANCE SHEET
+// ════════════════════════════════════════════════
+function refreshBalanceSheet() {
+  document.getElementById('bs-current').innerText   = `Current Balance: FCFA ${appData.currentBal.toLocaleString()}`;
+  document.getElementById('bs-available').innerText  = `Available Balance FCFA ${appData.availableBal.toLocaleString()}`;
+  document.getElementById('bs-airtime').innerText    = `Airtime Balance FCFA ${appData.airtimeBal.toLocaleString()}`;
+  document.getElementById('bs-gift').innerText       = `MTN MoMo Gift Balance ${appData.giftBal}`;
+}
+function closeBalance() { playClick(); document.getElementById('balance-sheet').style.display='none'; }
+
+// ════════════════════════════════════════════════
+//  DASHBOARD
+// ════════════════════════════════════════════════
+function openDashboard() {
+  pinVisible = false;
+  document.getElementById('d-pin').innerText = '•••••';
+  document.getElementById('pin-toggle-btn').innerText = 'Show';
+  refreshDashboard();
+  dashScreen.style.display = 'flex';
+}
+function closeDashboard() { playClick(); dashScreen.style.display='none'; }
+
+function refreshDashboard() {
+  document.getElementById('d-current').innerText   = `FCFA ${appData.currentBal.toLocaleString()}`;
+  document.getElementById('d-available').innerText  = `FCFA ${appData.availableBal.toLocaleString()}`;
+  document.getElementById('d-airtime').innerText    = `FCFA ${appData.airtimeBal.toLocaleString()}`;
+  document.getElementById('d-gift').innerText       = appData.giftBal ? `FCFA ${appData.giftBal.toLocaleString()}` : '0';
+  if (pinVisible) document.getElementById('d-pin').innerText = appData.pin;
+
+  // Transaction table
+  const tbody = document.getElementById('dash-trans-body');
+  const count = document.getElementById('dash-txn-count');
+  count.innerText = appData.transactions.length;
+  const typeClass = {Sent:'type-sent',Received:'type-recv',Withdraw:'type-with',Airtime:'type-air'};
+  tbody.innerHTML = appData.transactions.map(t => {
+    const cls = typeClass[t.type]||'';
+    const isPos = t.amount.startsWith('+');
+    return `<tr>
+      <td>${t.date}</td>
+      <td>${t.time}</td>
+      <td class="${cls}">${t.type}</td>
+      <td style="color:${isPos?'#2ecc71':'#E53935'};font-weight:600;">${t.amount}</td>
+      <td style="color:${t.status==='Successful'?'#2ecc71':t.status==='Failed'?'#E53935':'#FF9800'};font-size:11px;">${t.status}</td>
+    </tr>`;
+  }).join('');
+}
+
+function togglePinVisibility() {
+  pinVisible = !pinVisible;
+  document.getElementById('d-pin').innerText = pinVisible ? appData.pin : '•••••';
+  document.getElementById('pin-toggle-btn').innerText = pinVisible ? 'Hide' : 'Show';
+}
+
+// ════════════════════════════════════════════════
+//  EDIT DATA SCREEN
+// ════════════════════════════════════════════════
+function openEditScreen() {
+  playClick();
+  document.getElementById('e-current').value   = appData.currentBal;
+  document.getElementById('e-available').value  = appData.availableBal;
+  document.getElementById('e-airtime').value    = appData.airtimeBal;
+  document.getElementById('e-gift').value       = appData.giftBal;
+  document.getElementById('e-pin').value        = appData.pin;
+  renderTxnEditor();
+  editScreen.style.display = 'flex';
+}
+function closeEditScreen() { playClick(); editScreen.style.display='none'; }
+
+function renderTxnEditor() {
+  const list = document.getElementById('txn-editor-list');
+  list.innerHTML = '';
+  appData.transactions.forEach((t, i) => {
+    list.appendChild(buildTxnRow(t, i));
+  });
+}
+
+function buildTxnRow(t, i) {
+  const div = document.createElement('div');
+  div.className = 'txn-editor-row';
+  div.dataset.idx = i;
+  div.innerHTML = `
+    <button class="txn-delete-btn" onclick="deleteTxnRow(${i})">×</button>
+    <div class="txn-row-grid">
+      <div class="txn-field">
+        <label>Date (DD/MM/YY)</label>
+        <input type="text" value="${t.date}" maxlength="8" placeholder="DD/MM/YY" onchange="updateTxn(${i},'date',this.value)">
+      </div>
+      <div class="txn-field">
+        <label>Time (HH:MM)</label>
+        <input type="time" value="${convertTo24(t.time)}" onchange="updateTxn(${i},'time',this.value)">
+      </div>
+    </div>
+    <div class="txn-row-grid-3">
+      <div class="txn-field">
+        <label>Type</label>
+        <select onchange="updateTxn(${i},'type',this.value)">
+          ${['Sent','Received','Withdraw','Airtime'].map(x=>`<option value="${x}"${x===t.type?' selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+      <div class="txn-field">
+        <label>Amount</label>
+        <input type="text" value="${t.amount}" placeholder="+/-0" onchange="updateTxn(${i},'amount',this.value)">
+      </div>
+      <div class="txn-field">
+        <label>Status</label>
+        <select onchange="updateTxn(${i},'status',this.value)">
+          ${['Successful','Failed','Pending'].map(x=>`<option value="${x}"${x===t.status?' selected':''}>${x}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function convertTo24(t) {
+  // Already HH:MM for time input
+  return t && t.length >= 4 ? t : '00:00';
+}
+
+function updateTxn(i, field, val) {
+  if (field === 'time') {
+    // time input returns HH:MM
+    appData.transactions[i].time = val;
+  } else {
+    appData.transactions[i][field] = val;
+  }
+}
+
+function deleteTxnRow(i) {
+  appData.transactions.splice(i, 1);
+  renderTxnEditor();
+}
+
+function addTxnRow() {
+  playClick();
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'}).replace(/\//g,'/');
+  appData.transactions.unshift({date:dateStr, time:now.toTimeString().slice(0,5), type:'Sent', amount:'-0', status:'Successful'});
+  renderTxnEditor();
+  document.getElementById('txn-editor-list').scrollTop = 0;
+}
+
+function saveEditData() {
+  playClick();
+  const cur  = parseInt(document.getElementById('e-current').value)||0;
+  const avl  = parseInt(document.getElementById('e-available').value)||0;
+  const air  = parseInt(document.getElementById('e-airtime').value)||0;
+  const gift = parseInt(document.getElementById('e-gift').value)||0;
+  const pin  = document.getElementById('e-pin').value.trim();
+
+  if (pin.length < 4) { alert('PIN must be at least 4 digits.'); return; }
+  if (!/^\d+$/.test(pin)) { alert('PIN must contain digits only.'); return; }
+
+  appData.currentBal   = cur;
+  appData.availableBal = avl;
+  appData.airtimeBal   = air;
+  appData.giftBal      = gift;
+  appData.pin          = pin;
+  saveData();
+
+  editScreen.style.display = 'none';
+  refreshDashboard();
+  refreshBalanceSheet();
+  showToast('✅ Data saved successfully');
+}
+
+// ════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════
+let toastTimer = null;
+function showToast(msg) {
+  const t = document.getElementById('save-toast');
+  t.innerText = msg;
+  t.style.display = 'block';
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.style.display='none', 2400);
+}
+
+// ════════════════════════════════════════════════
+//  SETTINGS / CONTACTS
+// ════════════════════════════════════════════════
+function openSettings()      { playClick(); document.getElementById('settings-panel').style.display='flex'; }
+function closeSettings()     { playClick(); document.getElementById('settings-panel').style.display='none'; }
+function openAddContact()    { playClick(); document.getElementById('add-contact-panel').style.display='flex'; }
+function closeAddContact()   { playClick(); document.getElementById('add-contact-panel').style.display='none'; }
+function saveContact() {
+  playClick();
+  const fn = document.getElementById('new-contact-name').value.trim();
+  const ln = document.getElementById('new-contact-last').value.trim();
+  const ph = document.getElementById('new-contact-phone').value.trim();
+  if (!fn && !ph) { alert('Enter at least a name or phone number.'); return; }
+  closeAddContact();
+  showToast(`Contact ${fn} ${ln} saved`);
+}
+</script>
+</body>
+</html>
